@@ -31,7 +31,6 @@ import org.jdom2.Document;
 import org.jdom2.JDOMException;
 import org.jdom2.input.DOMBuilder;
 import org.jdom2.input.JDOMParseException;
-import org.jdom2.input.sax.XMLReaders;
 import org.xml.sax.EntityResolver;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXNotRecognizedException;
@@ -320,12 +319,7 @@ public class WireFeedInput {
      * @return a new org.jdom2.input.SAXBuilder object
      */
     protected SAXBuilder createSAXBuilder() {
-        SAXBuilder saxBuilder;
-        if (validate) {
-            saxBuilder = new SAXBuilder(XMLReaders.DTDVALIDATING);
-        } else {
-            saxBuilder = new SAXBuilder(XMLReaders.NONVALIDATING);
-        }
+        final SAXBuilder saxBuilder = new SAXBuilder(new IsolatedXMLReaderJDOMFactory(validate));
         saxBuilder.setEntityResolver(RESOLVER);
 
         //
