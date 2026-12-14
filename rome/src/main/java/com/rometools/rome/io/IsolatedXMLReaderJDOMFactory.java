@@ -1,12 +1,20 @@
 package com.rometools.rome.io;
 
+import java.util.HashSet;
+import java.util.Set;
+
 import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.parsers.SAXParserFactory;
 
 import org.jdom2.JDOMException;
 import org.jdom2.input.sax.XMLReaderJDOMFactory;
+import org.xml.sax.Locator;
 import org.xml.sax.SAXException;
+import org.xml.sax.SAXParseException;
 import org.xml.sax.XMLReader;
+import org.xml.sax.helpers.XMLFilterImpl;
+
+import com.rometools.rome.io.impl.PropertiesLoader;
 
 /**
  * An {@link XMLReaderJDOMFactory} that creates every XMLReader from its own,
@@ -26,10 +34,32 @@ import org.xml.sax.XMLReader;
  */
 final class IsolatedXMLReaderJDOMFactory implements XMLReaderJDOMFactory {
 
+    /**
+     * Key in rome.properties for the maximum number of distinct namespace
+     * declarations per feed.
+     */
+    private static final String MAX_NAMESPACES_PROPERTY = "xml.namespaces.max";
+
     private final boolean validating;
+    private final int maxNamespaces;
 
     IsolatedXMLReaderJDOMFactory(final boolean validating) {
+        this(validating, getMaxNamespacesProperty());
+    }
+
+    /**
+     * Creates a factory with an explicit limit instead of the configured one.
+     * <p>
+     * Only intended for tests, which need other limits than the global default from
+     * rome.properties to check edge cases. Production code must use
+     * {@link #IsolatedXMLReaderJDOMFactory(boolean)}.
+     *
+     * @param validating    whether the created readers validate
+     * @param maxNamespaces the limit, a negative value means unlimited
+     */
+    IsolatedXMLReaderJDOMFactory(final boolean validating, final int maxNamespaces) {
         this.validating = validating;
+        this.maxNamespaces = maxNamespaces;
     }
 
     @Override
@@ -38,7 +68,8 @@ final class IsolatedXMLReaderJDOMFactory implements XMLReaderJDOMFactory {
             final SAXParserFactory factory = SAXParserFactory.newInstance();
             factory.setNamespaceAware(true);
             factory.setValidating(validating);
-            return factory.newSAXParser().getXMLReader();
+            final XMLReader reader = factory.newSAXParser().getXMLReader();
+            return maxNamespaces < 0 ? reader : new NamespaceLimitingFilter(reader, maxNamespaces);
         } catch (final ParserConfigurationException | SAXException e) {
             throw new JDOMException("Could not create a SAX parser", e);
         }
@@ -47,6 +78,60 @@ final class IsolatedXMLReaderJDOMFactory implements XMLReaderJDOMFactory {
     @Override
     public boolean isValidating() {
         return validating;
+    }
+
+    /**
+     * Reads {@value #MAX_NAMESPACES_PROPERTY} from the rome.properties files. The
+     * master file provides the default, a rome.properties file on the classpath
+     * overrides it (the last one wins).
+     *
+     * @return the configured limit, a negative value means unlimited
+     */
+    static int getMaxNamespacesProperty() {
+        return PropertiesLoader.getPropertiesLoader().getIntProperty(MAX_NAMESPACES_PROPERTY);
+    }
+
+    /**
+     * Aborts parsing when a document declares more namespaces than allowed.
+     * <p>
+     * JDOM keeps every namespace it ever sees in a static, strongly referenced
+     * cache ({@code Namespace.getNamespace}) that can never be cleared. A feed with
+     * a huge number of unique namespace declarations would therefore fill the heap
+     * permanently.
+     */
+    private static final class NamespaceLimitingFilter extends XMLFilterImpl {
+
+        private final Set<String> declared = new HashSet<>();
+        private final int max;
+        private Locator locator;
+
+        NamespaceLimitingFilter(final XMLReader parent, final int max) {
+            super(parent);
+            this.max = max;
+        }
+
+        @Override
+        public void startDocument() throws SAXException {
+            this.declared.clear();
+            super.startDocument();
+        }
+
+        @Override
+        public void setDocumentLocator(final Locator locator) {
+            this.locator = locator;
+            super.setDocumentLocator(locator);
+        }
+
+        @Override
+        public void startPrefixMapping(final String prefix, final String uri) throws SAXException {
+            if (this.declared.add(prefix + "\u0000" + uri) && this.declared.size() > this.max) {
+                final String format = "Document declares more than %d distinct namespaces. If your feeds legitimately need more namespaces, you can raise the limit with the property '%s' in a rome.properties file on the classpath (a negative value disables it). The limit is configured globally and applied to each feed separately.";
+                final String message = String.format(format, this.max, MAX_NAMESPACES_PROPERTY);
+                throw new SAXParseException(message, this.locator);
+            }
+            super.startPrefixMapping(prefix, uri);
+        }
+
     }
 
 }

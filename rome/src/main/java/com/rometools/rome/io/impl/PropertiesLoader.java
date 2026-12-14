@@ -177,4 +177,29 @@ public class PropertiesLoader {
 		return entries;
 	}
 
+	/**
+	 * Returns the value of a property as an int. If the property is defined in
+	 * several properties files, the last definition wins, so a rome.properties file
+	 * on the classpath always overrides the master file.
+	 * <p>
+	 *
+	 * @param key property key to retrieve the value
+	 * @return the int value of the property from the last file that defines it.
+	 * @throws IllegalStateException if the property is not defined in any file or
+	 *							   its value is not an integer.
+	 * 
+	 */
+	public int getIntProperty(final String key) {
+		final String[] values = getProperty(key);
+		if (values.length == 0) {
+			throw new IllegalStateException("Property " + key + " is missing, it must be defined in the master rome.properties file");
+		}
+		final String value = values[values.length - 1].trim();
+		try {
+			return Integer.parseInt(value);
+		} catch (final NumberFormatException e) {
+			throw new IllegalStateException("Invalid value '" + value + "' for " + key + " in rome.properties, an integer is required", e);
+		}
+	}
+
 }
