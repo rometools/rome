@@ -2,6 +2,8 @@ package com.rometools.rome.io.impl;
 
 import static java.lang.String.join;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -10,6 +12,7 @@ import java.io.Reader;
 import java.util.Locale;
 
 import org.jdom2.JDOMException;
+import org.jdom2.input.JDOMParseException;
 import org.junit.Test;
 
 import com.rometools.rome.feed.atom.Entry;
@@ -36,8 +39,32 @@ public class Atom10ParserTest {
         final ByteArrayInputStream input = new ByteArrayInputStream(bytes);
         final Reader reader = new InputStreamReader(input);
 
+        try {
+            Atom10Parser.parseEntry(reader, null, Locale.ENGLISH);
+            fail("DOCTYPE declarations must be rejected, just like in WireFeedInput");
+        } catch (final JDOMParseException e) {
+            assertTrue("Unexpected message: " + e.getMessage(), e.getMessage().contains("disallow-doctype-decl"));
+        }
+
+    }
+
+    @Test
+    public void testParseEntry() throws IllegalArgumentException, JDOMException, IOException, FeedException {
+
+        // @formatter:off
+        final String content =
+            "<?xml  version=\"1.0\" encoding=\"ISO-8859-1\"?>" +
+            "<entry xmlns=\"http://www.w3.org/2005/Atom\">" +
+            "  <title>Hello World</title>" +
+            "</entry>";
+        // @formatter:on
+
+        final byte[] bytes = content.getBytes();
+        final ByteArrayInputStream input = new ByteArrayInputStream(bytes);
+        final Reader reader = new InputStreamReader(input);
+
         final Entry entry = Atom10Parser.parseEntry(reader, null, Locale.ENGLISH);
-        assertEquals("Hello ", entry.getTitle());
+        assertEquals("Hello World", entry.getTitle());
 
     }
 

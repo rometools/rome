@@ -17,7 +17,6 @@ package com.rometools.rome.io;
 
 import org.jdom2.JDOMException;
 import org.jdom2.input.sax.XMLReaderJDOMFactory;
-import org.jdom2.input.sax.XMLReaders;
 import org.xml.sax.XMLReader;
 
 /*
@@ -39,12 +38,11 @@ public class SAXBuilder extends org.jdom2.input.SAXBuilder {
 
     /**
      *
-     * @deprecated use SAXBuilder(XMLReaderJDOMFactory) with either XMLReaders.DTDVALIDATING or
-     *             XMLReaders.NONVALIDATING
+     * @deprecated use SAXBuilder(XMLReaderJDOMFactory) with a XMLReaderJDOMFactory of your choice
      */
     @Deprecated
     public SAXBuilder(final boolean validate) {
-        super(validate ? XMLReaders.DTDVALIDATING : XMLReaders.NONVALIDATING);
+        super(new SecureXMLReaderJDOMFactory(validate));
     }
 
     @Override
