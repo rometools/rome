@@ -20,4 +20,4 @@ jobs:
           cache: maven
 
       - name: Build
-        run: mvn -B -ntp verify
+        run: ./mvnw -B -ntp verify
