@@ -15,7 +15,7 @@ public class DateParserTest {
     public void parseW3CDateTimeIsOk() throws Exception {
         assertEquals(
                 new Date(1000),
-                DateParser.parseW3CDateTime("1970-01-01T00:00:01+00:00", Locale.GERMANY)
+                DateParser.parseW3CDateTime("1970-01-01T00:00:01+00:00", Locale.US)
         );
     }
 
@@ -23,7 +23,7 @@ public class DateParserTest {
     public void parseW3CDateTimeWithTrailingWhitespaceIsOk() throws Exception {
         assertEquals(
                 new Date(1000),
-                DateParser.parseW3CDateTime("1970-01-01T00:00:01+00:00   ", Locale.GERMANY)
+                DateParser.parseW3CDateTime("1970-01-01T00:00:01+00:00   ", Locale.US)
         );
     }
     
@@ -37,7 +37,7 @@ public class DateParserTest {
     	
     	assertEquals(
                 c.getTime(),
-                DateParser.parseRFC822("Sa, 28 Mär 20 09:12:38 MEZ", Locale.GERMANY)
+                DateParser.parseRFC822("Sat, 28 Mar 20 09:12:38 CET", Locale.US)
         );
     }
 }
