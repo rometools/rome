@@ -42,7 +42,7 @@ public class SAXBuilder extends org.jdom2.input.SAXBuilder {
      */
     @Deprecated
     public SAXBuilder(final boolean validate) {
-        super(new IsolatedXMLReaderJDOMFactory(validate));
+        super(new SecureXMLReaderJDOMFactory(validate));
     }
 
     @Override

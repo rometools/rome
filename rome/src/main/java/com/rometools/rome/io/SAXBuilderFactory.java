@@ -57,7 +57,7 @@ public final class SAXBuilderFactory {
      */
     public static SAXBuilder createSAXBuilder(final boolean validate, final boolean allowDoctypes) {
 
-        final SAXBuilder saxBuilder = new SAXBuilder(new IsolatedXMLReaderJDOMFactory(validate));
+        final SAXBuilder saxBuilder = new SAXBuilder(new SecureXMLReaderJDOMFactory(validate));
         saxBuilder.setEntityResolver(RESOLVER);
 
         // This code is needed to fix the security problem outlined in

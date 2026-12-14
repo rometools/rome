@@ -18,7 +18,7 @@ import com.rometools.rome.feed.synd.SyndFeed;
  * verifies that the retained heap does not keep growing, i.e. that namespaces
  * (or other parser state) are not accumulated across parses.
  */
-public class IsolatedXMLReaderJDOMFactoryMemoryTest {
+public class SecureXMLReaderJDOMFactoryMemoryTest {
 
     private static final int FEED_SIZE = 512 * 1024;
     private static final int NS_PER_ITEM = 200;
@@ -108,7 +108,7 @@ public class IsolatedXMLReaderJDOMFactoryMemoryTest {
 
     @Test
     public void countIsResetForEveryParse() throws Exception {
-        final SAXBuilder builder = new SAXBuilder(new IsolatedXMLReaderJDOMFactory(false, 5));
+        final SAXBuilder builder = new SAXBuilder(new SecureXMLReaderJDOMFactory(false, 5));
         for (int i = 0; i < 3; i++) {
             assertNotNull(builder.build(new StringReader(feedWithNamespaces(5))));
         }
@@ -132,12 +132,12 @@ public class IsolatedXMLReaderJDOMFactoryMemoryTest {
     }
 
     private static Document parseWithLimit(final int limit, final String xml) throws Exception {
-        return new SAXBuilder(new IsolatedXMLReaderJDOMFactory(false, limit)).build(new StringReader(xml));
+        return new SAXBuilder(new SecureXMLReaderJDOMFactory(false, limit)).build(new StringReader(xml));
     }
 
     @Test
     public void limitIsReadFromRomeProperties() {
-        assertEquals(DEFAULT_LIMIT, IsolatedXMLReaderJDOMFactory.getMaxNamespacesProperty());
+        assertEquals(DEFAULT_LIMIT, SecureXMLReaderJDOMFactory.getMaxNamespacesProperty());
     }
 
     @Test

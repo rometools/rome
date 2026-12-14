@@ -32,7 +32,7 @@ import com.rometools.rome.io.impl.PropertiesLoader;
  * and not documented API. Using a separate SAXParserFactory per reader avoids
  * it, so allowing or disallowing doctypes for one parse cannot affect another.
  */
-final class IsolatedXMLReaderJDOMFactory implements XMLReaderJDOMFactory {
+final class SecureXMLReaderJDOMFactory implements XMLReaderJDOMFactory {
 
     /**
      * Key in rome.properties for the maximum number of distinct namespace
@@ -43,7 +43,7 @@ final class IsolatedXMLReaderJDOMFactory implements XMLReaderJDOMFactory {
     private final boolean validating;
     private final int maxNamespaces;
 
-    IsolatedXMLReaderJDOMFactory(final boolean validating) {
+    SecureXMLReaderJDOMFactory(final boolean validating) {
         this(validating, getMaxNamespacesProperty());
     }
 
@@ -57,7 +57,7 @@ final class IsolatedXMLReaderJDOMFactory implements XMLReaderJDOMFactory {
      * @param validating    whether the created readers validate
      * @param maxNamespaces the limit, a negative value means unlimited
      */
-    IsolatedXMLReaderJDOMFactory(final boolean validating, final int maxNamespaces) {
+    SecureXMLReaderJDOMFactory(final boolean validating, final int maxNamespaces) {
         this.validating = validating;
         this.maxNamespaces = maxNamespaces;
     }
