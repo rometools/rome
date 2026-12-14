@@ -16,7 +16,6 @@
  */
 package com.rometools.rome.io;
 
-import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileReader;
@@ -28,15 +27,9 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 import org.jdom2.Document;
-import org.jdom2.JDOMException;
 import org.jdom2.input.DOMBuilder;
 import org.jdom2.input.JDOMParseException;
-import org.jdom2.input.sax.XMLReaders;
-import org.xml.sax.EntityResolver;
 import org.xml.sax.InputSource;
-import org.xml.sax.SAXNotRecognizedException;
-import org.xml.sax.SAXNotSupportedException;
-import org.xml.sax.XMLReader;
 
 import com.rometools.rome.feed.WireFeed;
 import com.rometools.rome.feed.impl.ConfigurableClassLoader;
@@ -53,9 +46,6 @@ import com.rometools.rome.io.impl.XmlFixerReader;
  * The WireFeedInput useds liberal parsers.
  */
 public class WireFeedInput {
-
-    private static final InputSource EMPTY_INPUTSOURCE = new InputSource(new ByteArrayInputStream(new byte[0]));
-    private static final EntityResolver RESOLVER = new EmptyEntityResolver();
 
     private static Map<ClassLoader, FeedParsers> clMap = new WeakHashMap<ClassLoader, FeedParsers>();
 
@@ -74,16 +64,6 @@ public class WireFeedInput {
                 clMap.put(classLoader, parsers);
             }
             return parsers;
-        }
-    }
-
-    private static class EmptyEntityResolver implements EntityResolver {
-        @Override
-        public InputSource resolveEntity(final String publicId, final String systemId) {
-            if (systemId != null && systemId.endsWith(".dtd")) {
-                return EMPTY_INPUTSOURCE;
-            }
-            return null;
         }
     }
 
@@ -320,65 +300,7 @@ public class WireFeedInput {
      * @return a new org.jdom2.input.SAXBuilder object
      */
     protected SAXBuilder createSAXBuilder() {
-        SAXBuilder saxBuilder;
-        if (validate) {
-            saxBuilder = new SAXBuilder(XMLReaders.DTDVALIDATING);
-        } else {
-            saxBuilder = new SAXBuilder(XMLReaders.NONVALIDATING);
-        }
-        saxBuilder.setEntityResolver(RESOLVER);
-
-        //
-        // This code is needed to fix the security problem outlined in
-        // http://www.securityfocus.com/archive/1/297714
-        //
-        // Unfortunately there isn't an easy way to check if an XML parser
-        // supports a particular feature, so
-        // we need to set it and catch the exception if it fails. We also need
-        // to subclass the JDom SAXBuilder
-        // class in order to get access to the underlying SAX parser - otherwise
-        // the features don't get set until
-        // we are already building the document, by which time it's too late to
-        // fix the problem.
-        //
-        // Crimson is one parser which is known not to support these features.
-        try {
-            
-            final XMLReader parser = saxBuilder.createParser();
-            
-            setFeature(saxBuilder, parser, "http://xml.org/sax/features/external-general-entities", false);
-            setFeature(saxBuilder, parser, "http://xml.org/sax/features/external-parameter-entities", false);
-            setFeature(saxBuilder, parser, "http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
-
-            if(!allowDoctypes) {
-                setFeature(saxBuilder, parser, "http://apache.org/xml/features/disallow-doctype-decl", true);
-            }
-
-        } catch (final JDOMException e) {
-            throw new IllegalStateException("JDOM could not create a SAX parser", e);
-        }
-        
-        saxBuilder.setExpandEntities(false);
-
-        return saxBuilder;
-
-    }
-    
-    private void setFeature(SAXBuilder saxBuilder, XMLReader parser, String feature, boolean value) {
-        if (isFeatureSupported(parser, feature, value)) {
-            saxBuilder.setFeature(feature, value);
-        }
-    }
-
-    private boolean isFeatureSupported(XMLReader parser, String feature, boolean value) {
-        try {
-            parser.setFeature(feature, value);
-            return true;
-        } catch (final SAXNotRecognizedException e) {
-            return false;
-        } catch (final SAXNotSupportedException e) {
-            return false;
-        }
+        return SAXBuilderFactory.createSAXBuilder(validate, allowDoctypes);
     }
 
 }

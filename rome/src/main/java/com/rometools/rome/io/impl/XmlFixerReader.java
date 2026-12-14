@@ -25,6 +25,8 @@ import java.util.regex.Pattern;
 
 public class XmlFixerReader extends Reader {
 
+    private static final String CDATA_START = "<![CDATA[";
+
     protected Reader in;
 
     public XmlFixerReader(final Reader in) {
@@ -282,8 +284,8 @@ public class XmlFixerReader extends Reader {
                             break;
                         case '[':
                             buffer.append((char) c);
-                            final String actBufferContent = buffer.toString();
-                            if ("<![CDATA[".equals(actBufferContent)) {
+                            // only compare when the length matches, to avoid copying the whole buffer for every '[' (quadratic runtime)
+                            if (buffer.length() == CDATA_START.length() && CDATA_START.contentEquals(buffer)) {
                                 cdata = true;
                             } else {
                                 state = 4;
