@@ -30,7 +30,6 @@ import org.jdom2.Element;
 import org.jdom2.JDOMException;
 import org.jdom2.Namespace;
 import org.jdom2.Parent;
-import org.jdom2.input.SAXBuilder;
 import org.jdom2.output.XMLOutputter;
 
 import com.rometools.rome.feed.WireFeed;
@@ -43,6 +42,8 @@ import com.rometools.rome.feed.atom.Link;
 import com.rometools.rome.feed.atom.Person;
 import com.rometools.rome.feed.synd.SyndPerson;
 import com.rometools.rome.io.FeedException;
+import com.rometools.rome.io.SAXBuilder;
+import com.rometools.rome.io.SAXBuilderFactory;
 import com.rometools.rome.io.WireFeedInput;
 import com.rometools.rome.io.WireFeedOutput;
 import com.rometools.utils.Lists;
@@ -692,8 +693,7 @@ public class Atom10Parser extends BaseWireFeedParser {
             FeedException {
 
         // Parse entry into JDOM tree
-        final SAXBuilder builder = new SAXBuilder();
-        builder.setExpandEntities(false);
+        final SAXBuilder builder = SAXBuilderFactory.createSAXBuilder(false, false);
 
         final Document entryDoc = builder.build(rd);
         final Element fetchedEntryElement = entryDoc.getRootElement();
