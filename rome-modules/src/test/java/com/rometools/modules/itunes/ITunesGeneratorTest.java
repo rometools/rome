@@ -22,6 +22,7 @@ package com.rometools.modules.itunes;
 import com.rometools.modules.AbstractTestCase;
 import com.rometools.modules.itunes.types.Category;
 import com.rometools.rome.feed.synd.SyndEntry;
+import com.rometools.rome.feed.synd.SyndEntryImpl;
 import com.rometools.rome.feed.synd.SyndFeed;
 import com.rometools.rome.feed.synd.SyndFeedImpl;
 import com.rometools.rome.io.SyndFeedInput;
@@ -29,11 +30,19 @@ import com.rometools.rome.io.SyndFeedOutput;
 import com.rometools.rome.io.XmlReader;
 import java.io.ByteArrayInputStream;
 import java.io.File;
+import java.io.StringReader;
 import java.io.StringWriter;
 import java.net.URL;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import junit.framework.Test;
 import junit.framework.TestSuite;
+import org.jdom2.Document;
+import org.jdom2.Element;
+import org.jdom2.Namespace;
+import org.jdom2.filter.Filters;
+import org.jdom2.input.SAXBuilder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -176,5 +185,128 @@ public class ITunesGeneratorTest extends AbstractTestCase {
                         .getModule(AbstractITunesObject.URI);
         assertEquals(new URL("https://example.org/test1.png"), parsedItunesFeed.getImage());
         assertEquals("https://example.org/test1.png", parsedItunesFeed.getImageUri());
+    }
+
+    // The following tests check the generated XML only and do not depend on the parser.
+
+    /** Returns the text of all itunes:{name} elements in the generated feed, in document order. */
+    private static List<String> itunesValues(final SyndFeed feed, final String name) throws Exception {
+        final String xml = new SyndFeedOutput().outputString(feed);
+        final Document document = new SAXBuilder().build(new StringReader(xml));
+        final Namespace itunes = Namespace.getNamespace(URI);
+        final List<String> values = new ArrayList<String>();
+        for (final Element element : document.getRootElement().getDescendants(Filters.element(name, itunes))) {
+            values.add(element.getText());
+        }
+        return values;
+    }
+
+    public void testExplicitTrueIsGeneratedAsTrue() throws Exception {
+        final FeedInformation feedInfo = new FeedInformationImpl();
+        feedInfo.setExplicit(true);
+
+        final EntryInformation entryInfo = new EntryInformationImpl();
+        entryInfo.setExplicit(true);
+
+        final SyndEntry entry = new SyndEntryImpl();
+        entry.setTitle("entry");
+        entry.setLink("https://example.org/1");
+        entry.getModules().add(entryInfo);
+
+        final SyndFeed feed = new SyndFeedImpl();
+        feed.setFeedType("rss_2.0");
+        feed.setTitle("title");
+        feed.setDescription("description");
+        feed.setLink("https://example.org");
+        feed.getModules().add(feedInfo);
+        feed.getEntries().add(entry);
+
+        assertEquals(Arrays.asList("true", "true"), itunesValues(feed, "explicit"));
+    }
+
+    public void testExplicitFalseIsGeneratedAsFalse() throws Exception {
+        final FeedInformation feedInfo = new FeedInformationImpl();
+        feedInfo.setExplicit(false);
+
+        final EntryInformation entryInfo = new EntryInformationImpl();
+        entryInfo.setExplicit(false);
+
+        final SyndEntry entry = new SyndEntryImpl();
+        entry.setTitle("entry");
+        entry.setLink("https://example.org/1");
+        entry.getModules().add(entryInfo);
+
+        final SyndFeed feed = new SyndFeedImpl();
+        feed.setFeedType("rss_2.0");
+        feed.setTitle("title");
+        feed.setDescription("description");
+        feed.setLink("https://example.org");
+        feed.getModules().add(feedInfo);
+        feed.getEntries().add(entry);
+
+        assertEquals(Arrays.asList("false", "false"), itunesValues(feed, "explicit"));
+    }
+
+    public void testExplicitNotSetIsNotGenerated() throws Exception {
+        final SyndEntry entry = new SyndEntryImpl();
+        entry.setTitle("entry");
+        entry.setLink("https://example.org/1");
+        entry.getModules().add(new EntryInformationImpl());
+
+        final SyndFeed feed = new SyndFeedImpl();
+        feed.setFeedType("rss_2.0");
+        feed.setTitle("title");
+        feed.setDescription("description");
+        feed.setLink("https://example.org");
+        feed.getModules().add(new FeedInformationImpl());
+        feed.getEntries().add(entry);
+
+        assertTrue(itunesValues(feed, "explicit").isEmpty());
+    }
+
+    public void testCompleteAndBlockAreGeneratedAsYes() throws Exception {
+        final FeedInformation feedInfo = new FeedInformationImpl();
+        feedInfo.setComplete(true);
+        feedInfo.setBlock(true);
+
+        final SyndFeed feed = new SyndFeedImpl();
+        feed.setFeedType("rss_2.0");
+        feed.setTitle("title");
+        feed.setDescription("description");
+        feed.setLink("https://example.org");
+        feed.getModules().add(feedInfo);
+
+        assertEquals(Arrays.asList("Yes"), itunesValues(feed, "complete"));
+        assertEquals(Arrays.asList("Yes"), itunesValues(feed, "block"));
+    }
+
+    public void testCompleteNotSetIsNotGenerated() throws Exception {
+        final SyndFeed feed = new SyndFeedImpl();
+        feed.setFeedType("rss_2.0");
+        feed.setTitle("title");
+        feed.setDescription("description");
+        feed.setLink("https://example.org");
+        feed.getModules().add(new FeedInformationImpl());
+
+        assertTrue(itunesValues(feed, "complete").isEmpty());
+    }
+
+    public void testClosedCaptionedIsGeneratedAsYes() throws Exception {
+        final EntryInformation entryInfo = new EntryInformationImpl();
+        entryInfo.setClosedCaptioned(true);
+
+        final SyndEntry entry = new SyndEntryImpl();
+        entry.setTitle("entry");
+        entry.setLink("https://example.org/1");
+        entry.getModules().add(entryInfo);
+
+        final SyndFeed feed = new SyndFeedImpl();
+        feed.setFeedType("rss_2.0");
+        feed.setTitle("title");
+        feed.setDescription("description");
+        feed.setLink("https://example.org");
+        feed.getEntries().add(entry);
+
+        assertEquals(Arrays.asList("Yes"), itunesValues(feed, "isClosedCaptioned"));
     }
 }

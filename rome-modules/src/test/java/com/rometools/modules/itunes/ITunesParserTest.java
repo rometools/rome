@@ -20,6 +20,7 @@
 package com.rometools.modules.itunes;
 
 import java.io.File;
+import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -200,6 +201,174 @@ public class ITunesParserTest extends AbstractTestCase {
 
             assertFalse(module.getExplicitNullable());
         }
+    }
+
+    // The following tests parse inline XML only and do not depend on the generator.
+
+    public void testParseSpecValuesTrue() throws Exception {
+        final String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+                + "<rss version=\"2.0\" xmlns:itunes=\"http://www.itunes.com/dtds/podcast-1.0.dtd\">"
+                + "<channel>"
+                + "<title>t</title><link>https://example.org</link><description>d</description>"
+                + "<itunes:explicit>true</itunes:explicit>"
+                + "<itunes:complete>Yes</itunes:complete>"
+                + "<itunes:block>Yes</itunes:block>"
+                + "<item>"
+                + "<title>i</title><link>https://example.org/1</link>"
+                + "<itunes:explicit>true</itunes:explicit>"
+                + "<itunes:isClosedCaptioned>Yes</itunes:isClosedCaptioned>"
+                + "<itunes:block>Yes</itunes:block>"
+                + "</item>"
+                + "</channel></rss>";
+
+        final SyndFeed feed = new SyndFeedInput().build(new StringReader(xml));
+        final FeedInformationImpl feedInfo = (FeedInformationImpl) feed.getModule(AbstractITunesObject.URI);
+        final EntryInformationImpl entryInfo = (EntryInformationImpl) feed.getEntries().get(0).getModule(AbstractITunesObject.URI);
+
+        assertEquals(Boolean.TRUE, feedInfo.getExplicitNullable());
+        assertTrue(feedInfo.getComplete());
+        assertTrue(feedInfo.getBlock());
+        assertEquals(Boolean.TRUE, entryInfo.getExplicitNullable());
+        assertTrue(entryInfo.getClosedCaptioned());
+        assertTrue(entryInfo.getBlock());
+    }
+
+    public void testParseSpecValuesFalse() throws Exception {
+        final String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+                + "<rss version=\"2.0\" xmlns:itunes=\"http://www.itunes.com/dtds/podcast-1.0.dtd\">"
+                + "<channel>"
+                + "<title>t</title><link>https://example.org</link><description>d</description>"
+                + "<itunes:explicit>false</itunes:explicit>"
+                + "<itunes:complete>No</itunes:complete>"
+                + "<itunes:block>No</itunes:block>"
+                + "<item>"
+                + "<title>i</title><link>https://example.org/1</link>"
+                + "<itunes:explicit>false</itunes:explicit>"
+                + "<itunes:isClosedCaptioned>No</itunes:isClosedCaptioned>"
+                + "<itunes:block>No</itunes:block>"
+                + "</item>"
+                + "</channel></rss>";
+
+        final SyndFeed feed = new SyndFeedInput().build(new StringReader(xml));
+        final FeedInformationImpl feedInfo = (FeedInformationImpl) feed.getModule(AbstractITunesObject.URI);
+        final EntryInformationImpl entryInfo = (EntryInformationImpl) feed.getEntries().get(0).getModule(AbstractITunesObject.URI);
+
+        assertEquals(Boolean.FALSE, feedInfo.getExplicitNullable());
+        assertFalse(feedInfo.getComplete());
+        assertFalse(feedInfo.getBlock());
+        assertEquals(Boolean.FALSE, entryInfo.getExplicitNullable());
+        assertFalse(entryInfo.getClosedCaptioned());
+        assertFalse(entryInfo.getBlock());
+    }
+
+    public void testParseIsCaseAndWhitespaceInsensitive() throws Exception {
+        final String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+                + "<rss version=\"2.0\" xmlns:itunes=\"http://www.itunes.com/dtds/podcast-1.0.dtd\">"
+                + "<channel>"
+                + "<title>t</title><link>https://example.org</link><description>d</description>"
+                + "<itunes:explicit> TRUE </itunes:explicit>"
+                + "<itunes:complete> YES </itunes:complete>"
+                + "<itunes:block> yes </itunes:block>"
+                + "<item>"
+                + "<title>i</title><link>https://example.org/1</link>"
+                + "<itunes:explicit>False</itunes:explicit>"
+                + "<itunes:isClosedCaptioned> yes </itunes:isClosedCaptioned>"
+                + "</item>"
+                + "</channel></rss>";
+
+        final SyndFeed feed = new SyndFeedInput().build(new StringReader(xml));
+        final FeedInformationImpl feedInfo = (FeedInformationImpl) feed.getModule(AbstractITunesObject.URI);
+        final EntryInformationImpl entryInfo = (EntryInformationImpl) feed.getEntries().get(0).getModule(AbstractITunesObject.URI);
+
+        assertEquals(Boolean.TRUE, feedInfo.getExplicitNullable());
+        assertTrue(feedInfo.getComplete());
+        assertTrue(feedInfo.getBlock());
+        assertEquals(Boolean.FALSE, entryInfo.getExplicitNullable());
+        assertTrue(entryInfo.getClosedCaptioned());
+    }
+
+    public void testParseLegacyExplicitValuesStillAccepted() throws Exception {
+        final String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+                + "<rss version=\"2.0\" xmlns:itunes=\"http://www.itunes.com/dtds/podcast-1.0.dtd\">"
+                + "<channel>"
+                + "<title>t</title><link>https://example.org</link><description>d</description>"
+                + "<itunes:explicit>yes</itunes:explicit>"
+                + "<item>"
+                + "<title>no</title><link>https://example.org/1</link>"
+                + "<itunes:explicit>no</itunes:explicit>"
+                + "</item>"
+                + "<item>"
+                + "<title>clean</title><link>https://example.org/2</link>"
+                + "<itunes:explicit>clean</itunes:explicit>"
+                + "</item>"
+                + "<item>"
+                + "<title>explicit</title><link>https://example.org/3</link>"
+                + "<itunes:explicit>explicit</itunes:explicit>"
+                + "</item>"
+                + "</channel></rss>";
+
+        final SyndFeed feed = new SyndFeedInput().build(new StringReader(xml));
+        final FeedInformationImpl feedInfo = (FeedInformationImpl) feed.getModule(AbstractITunesObject.URI);
+        final EntryInformationImpl no = (EntryInformationImpl) feed.getEntries().get(0).getModule(AbstractITunesObject.URI);
+        final EntryInformationImpl clean = (EntryInformationImpl) feed.getEntries().get(1).getModule(AbstractITunesObject.URI);
+        final EntryInformationImpl explicit = (EntryInformationImpl) feed.getEntries().get(2).getModule(AbstractITunesObject.URI);
+
+        assertEquals(Boolean.TRUE, feedInfo.getExplicitNullable());
+        assertEquals(Boolean.FALSE, no.getExplicitNullable());
+        assertEquals(Boolean.FALSE, clean.getExplicitNullable());
+        assertEquals(Boolean.TRUE, explicit.getExplicitNullable());
+    }
+
+    public void testParseOtherValuesHaveNoEffect() throws Exception {
+        final String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+                + "<rss version=\"2.0\" xmlns:itunes=\"http://www.itunes.com/dtds/podcast-1.0.dtd\">"
+                + "<channel>"
+                + "<title>t</title><link>https://example.org</link><description>d</description>"
+                + "<itunes:explicit>maybe</itunes:explicit>"
+                + "<itunes:complete>true</itunes:complete>"
+                + "<itunes:block>true</itunes:block>"
+                + "<item>"
+                + "<title>i</title><link>https://example.org/1</link>"
+                + "<itunes:explicit></itunes:explicit>"
+                + "<itunes:isClosedCaptioned>true</itunes:isClosedCaptioned>"
+                + "<itunes:block></itunes:block>"
+                + "</item>"
+                + "</channel></rss>";
+
+        final SyndFeed feed = new SyndFeedInput().build(new StringReader(xml));
+        final FeedInformationImpl feedInfo = (FeedInformationImpl) feed.getModule(AbstractITunesObject.URI);
+        final EntryInformationImpl entryInfo = (EntryInformationImpl) feed.getEntries().get(0).getModule(AbstractITunesObject.URI);
+
+        assertNull(feedInfo.getExplicitNullable());
+        assertFalse(feedInfo.getComplete());
+        assertFalse(feedInfo.getBlock());
+        assertNull(entryInfo.getExplicitNullable());
+        assertFalse(entryInfo.getClosedCaptioned());
+        assertFalse(entryInfo.getBlock());
+    }
+
+    public void testParseMissingTagsUseDefaults() throws Exception {
+        final String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+                + "<rss version=\"2.0\" xmlns:itunes=\"http://www.itunes.com/dtds/podcast-1.0.dtd\">"
+                + "<channel>"
+                + "<title>t</title><link>https://example.org</link><description>d</description>"
+                + "<itunes:author>a</itunes:author>"
+                + "<item>"
+                + "<title>i</title><link>https://example.org/1</link>"
+                + "<itunes:author>a</itunes:author>"
+                + "</item>"
+                + "</channel></rss>";
+
+        final SyndFeed feed = new SyndFeedInput().build(new StringReader(xml));
+        final FeedInformationImpl feedInfo = (FeedInformationImpl) feed.getModule(AbstractITunesObject.URI);
+        final EntryInformationImpl entryInfo = (EntryInformationImpl) feed.getEntries().get(0).getModule(AbstractITunesObject.URI);
+
+        assertNull(feedInfo.getExplicitNullable());
+        assertFalse(feedInfo.getComplete());
+        assertFalse(feedInfo.getBlock());
+        assertNull(entryInfo.getExplicitNullable());
+        assertFalse(entryInfo.getClosedCaptioned());
+        assertFalse(entryInfo.getBlock());
     }
 
     public void testParseNonHttpUris() throws Exception {
