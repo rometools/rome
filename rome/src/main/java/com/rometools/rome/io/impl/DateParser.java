@@ -183,6 +183,9 @@ public class DateParser {
      * <li>"yyyy"</li>
      * </ul>
      * <p/>
+     * The time zone designator may be <code>Z</code>, a colon-separated offset (<code>+02:30</code>)
+     * or a compact offset (<code>+0230</code>).
+     * <p/>
      * Refer to the java.text.SimpleDateFormat javadocs for details on the format of each element.
      * <p/>
      *
@@ -192,8 +195,7 @@ public class DateParser {
      *
      */
     public static Date parseW3CDateTime(String sDate, final Locale locale) {
-        // if sDate has time on it, it injects 'GTM' before de TZ displacement to allow the
-        // SimpleDateFormat parser to parse it properly
+        // Insert 'GMT' before a colon-separated TZ displacement so SimpleDateFormat can parse it.
         final int tIndex = sDate.indexOf("T");
         if (tIndex > -1) {
             if (sDate.endsWith("Z")) {
@@ -210,7 +212,7 @@ public class DateParser {
                     pre = pre.substring(0, secFraction);
                 }
                 final String post = sDate.substring(tzdIndex);
-                sDate = pre + "GMT" + post;
+                sDate = pre + (post.contains(":") ? "GMT" : "") + post;
             }
         } else {
             sDate += "T00:00GMT";
