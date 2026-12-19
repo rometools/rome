@@ -36,6 +36,7 @@ public class Content implements Cloneable, Serializable {
     private String type;
     private String value;
     private String src;
+    private String xmlBase;
 
     /** @since Atom 1.0 */
     public static final String TEXT = "text";
@@ -218,5 +219,23 @@ public class Content implements Cloneable, Serializable {
      */
     public void setSrc(final String src) {
         this.src = src;
+    }
+
+    /**
+     * Returns the xml:base of the content element.
+     *
+     * @return the xml:base, <b>null</b> if none.
+     */
+    public String getXmlBase() {
+        return xmlBase;
+    }
+
+    /**
+     * Sets the xml:base of the content element.
+     *
+     * @param xmlBase the xml:base to set, <b>null</b> if none.
+     */
+    public void setXmlBase(final String xmlBase) {
+        this.xmlBase = xmlBase;
     }
 }

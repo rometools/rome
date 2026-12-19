@@ -339,6 +339,7 @@ public class Atom10Parser extends BaseWireFeedParser {
         content.setSrc(src);
         content.setType(type);
         content.setValue(value);
+        content.setXmlBase(e.getAttributeValue("base", Namespace.XML_NAMESPACE));
         return content;
 
     }
