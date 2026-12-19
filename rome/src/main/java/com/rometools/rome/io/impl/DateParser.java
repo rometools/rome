@@ -136,6 +136,9 @@ public class DateParser {
      * <p/>
      * Refer to the java.text.SimpleDateFormat javadocs for details on the format of each element.
      * <p/>
+     * Day and month names are first parsed using the given locale and, if that fails, using the
+     * English names defined by RFC 822.
+     * <p/>
      *
      * @param sDate string to parse for a date.
      * @return the Date represented by the given RFC822 string. It returns <b>null</b> if it was not
@@ -144,7 +147,13 @@ public class DateParser {
      */
     public static Date parseRFC822(String sDate, final Locale locale) {
         sDate = convertUnsupportedTimeZones(sDate);
-        return parseUsingMask(RFC822_MASKS, sDate, locale);
+        Date date = parseUsingMask(RFC822_MASKS, sDate, locale);
+        if (date == null && !Locale.US.equals(locale)) {
+            // RFC 822 defines English day and month names, so a feed can mix them with
+            // localized ones
+            date = parseUsingMask(RFC822_MASKS, sDate, Locale.US);
+        }
+        return date;
     }
 
     private static String convertUnsupportedTimeZones(String sDate) {
