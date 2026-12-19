@@ -474,6 +474,11 @@ public class Atom10Generator extends BaseWireFeedGenerator {
             contentElement.setAttribute(srcAttribute);
         }
 
+        final String xmlBase = content.getXmlBase();
+        if (xmlBase != null) {
+            contentElement.setAttribute("base", xmlBase, Namespace.XML_NAMESPACE);
+        }
+
         final String value = content.getValue();
         if (value != null) {
 
@@ -501,12 +506,6 @@ public class Atom10Generator extends BaseWireFeedGenerator {
 
             }
 
-        }
-
-        final String xmlBase = content.getXmlBase();
-        if (xmlBase != null) {
-            final Attribute xmlBaseAttribute = new Attribute("base", xmlBase, Namespace.XML_NAMESPACE);
-            contentElement.setAttribute(xmlBaseAttribute);
         }
     }
 

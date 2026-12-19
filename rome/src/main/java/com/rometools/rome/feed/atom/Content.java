@@ -222,22 +222,18 @@ public class Content implements Cloneable, Serializable {
     }
 
     /**
-     * Returns the xmlBase
-
+     * Returns the xml:base of the content element.
      *
-     * @return Returns the xmlBase.
-     * @since Atom 1.0
+     * @return the xml:base, <b>null</b> if none.
      */
     public String getXmlBase() {
         return xmlBase;
     }
 
     /**
-     * Set the xmlBase
-
+     * Sets the xml:base of the content element.
      *
-     * @param xmlBase The xmlBase to set.
-     * @since Atom 1.0
+     * @param xmlBase the xml:base to set, <b>null</b> if none.
      */
     public void setXmlBase(final String xmlBase) {
         this.xmlBase = xmlBase;

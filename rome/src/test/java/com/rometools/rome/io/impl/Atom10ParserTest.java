@@ -9,6 +9,7 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.Reader;
+import java.io.StringReader;
 import java.util.Locale;
 
 import org.jdom2.JDOMException;
@@ -16,11 +17,9 @@ import org.jdom2.input.JDOMParseException;
 import org.junit.Test;
 
 import com.rometools.rome.feed.atom.Entry;
-import com.rometools.rome.feed.synd.SyndEntry;
-import com.rometools.rome.feed.synd.SyndFeed;
+import com.rometools.rome.feed.atom.Feed;
 import com.rometools.rome.io.FeedException;
-import com.rometools.rome.io.SyndFeedInput;
-import com.rometools.rome.io.XmlReader;
+import com.rometools.rome.io.WireFeedInput;
 
 public class Atom10ParserTest {
 
@@ -73,13 +72,21 @@ public class Atom10ParserTest {
     }
 
     @Test
-    public void testIssue689() throws Exception {
-        String url = "http://feeds.kottke.org/main";
-        SyndFeed feed = new SyndFeedInput().build(new XmlReader(new java.net.URL(url)));
-        for (SyndEntry e : feed.getEntries()) {
-            assertEquals("https://kottke.org/", e.getContents().iterator().next().getXmlBase());
-        }
-        
+    public void testParseContentXmlBase() throws Exception {
+
+        // @formatter:off
+        final String xml =
+            "<feed xmlns=\"http://www.w3.org/2005/Atom\">" +
+            "  <entry>" +
+            "    <content type=\"html\" xml:base=\"https://example.com/\">text</content>" +
+            "  </entry>" +
+            "</feed>";
+        // @formatter:on
+
+        final Feed feed = (Feed) new WireFeedInput().build(new StringReader(xml));
+
+        assertEquals("https://example.com/", feed.getEntries().get(0).getContents().get(0).getXmlBase());
+
     }
 
 }
