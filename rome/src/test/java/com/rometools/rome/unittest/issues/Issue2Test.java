@@ -33,7 +33,7 @@ public class Issue2Test extends TestSyndFeedRSS094 {
     }
 
     protected void testComments(final SyndEntry entry, final int i) throws Exception {
-        assertProperty(entry.findRelatedLink("comments").getHref(), "rss_0.94.channel.item[" + i + "].comments");
+        assertProperty(entry.getComments(), "channel.item[" + i + "].comments");
     }
 
 }
