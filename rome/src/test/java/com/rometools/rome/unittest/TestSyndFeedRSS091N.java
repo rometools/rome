@@ -73,7 +73,7 @@ public class TestSyndFeedRSS091N extends SyndFeedTest {
         assertProperty(this.getCachedSyndFeed().getImage().getDescription(), "channel.image.description");
     }
     
-    public void testItem() throws Exception {
+    public void testItems() throws Exception {
         final List<SyndEntry> items = this.getCachedSyndFeed().getEntries();
         for (int i = 0; i < items.size(); i++) {
             testItem(i);
