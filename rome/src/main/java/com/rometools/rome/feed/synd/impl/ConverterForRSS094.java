@@ -31,7 +31,6 @@ import com.rometools.rome.feed.synd.SyndCategory;
 import com.rometools.rome.feed.synd.SyndEntry;
 import com.rometools.rome.feed.synd.SyndFeed;
 import com.rometools.rome.feed.synd.SyndLink;
-import com.rometools.rome.feed.synd.SyndLinkImpl;
 import com.rometools.rome.feed.synd.SyndPerson;
 import com.rometools.utils.Lists;
 
@@ -107,13 +106,6 @@ public class ConverterForRSS094 extends ConverterForRSS093 {
             syndEntry.setUri(itemLink);
         }
 
-        if (item.getComments() != null) {
-            final SyndLinkImpl comments = new SyndLinkImpl();
-            comments.setRel("comments");
-            comments.setHref(item.getComments());
-            comments.setType("text/html");
-        }
-
         return syndEntry;
 
     }
@@ -154,6 +146,10 @@ public class ConverterForRSS094 extends ConverterForRSS093 {
         }
         item.setGuid(guid);
 
+        // Note: rel="comments" has never been a registered link relation, neither in RSS (which
+        // has no link relations at all, only the <comments> element) nor in the IANA registry.
+        // The standardized relation for comments is rel="replies" (RFC 4685, Atom Threading
+        // Extensions). The lookup is kept for backward compatibility.
         final SyndLink comments = sEntry.findRelatedLink("comments");
         if (comments != null && (comments.getType() == null || comments.getType().endsWith("html"))) {
             item.setComments(comments.getHref());
