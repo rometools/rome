@@ -205,7 +205,7 @@ public class SyndEntryImpl implements Serializable, SyndEntry {
      * <p>
      * How the entry URI maps to a concrete feed type (RSS or Atom) depends on the concrete feed
      * type. This is explained in detail in Rome documentation, <a
-     * href="http://wiki.java.net/bin/edit/Javawsxml/Rome04URIMapping">Feed and entry URI
+     * href="https://rometools.github.io/rome-docs/core/advanced/uri-mapping/">Feed and entry URI
      * mapping</a>.
      * <p>
      * The returned URI is a normalized URI as specified in RFC 2396bis.
@@ -224,7 +224,7 @@ public class SyndEntryImpl implements Serializable, SyndEntry {
      * <p>
      * How the entry URI maps to a concrete feed type (RSS or Atom) depends on the concrete feed
      * type. This is explained in detail in Rome documentation, <a
-     * href="http://wiki.java.net/bin/edit/Javawsxml/Rome04URIMapping">Feed and entry URI
+     * href="https://rometools.github.io/rome-docs/core/advanced/uri-mapping/">Feed and entry URI
      * mapping</a>.
      * <p>
      *
