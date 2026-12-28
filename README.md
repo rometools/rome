@@ -9,6 +9,8 @@ ROME is a Java framework for RSS and Atom feeds. The framework consist of severa
 | `rome-opml` | [OPML](https://en.wikipedia.org/wiki/OPML) parsers and tools. |
 | `rome-utils` | Internal utility classes. |
 
+The full documentation is available at [rometools.github.io/rome-docs](https://rometools.github.io/rome-docs/).
+
 ## Getting started
 
 ### System Requirements
