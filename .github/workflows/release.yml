@@ -1,5 +1,5 @@
-name: Release Build
-run-name: Create Release (${{ inputs.version }})
+name: Release
+run-name: Release (${{ inputs.version }})
 
 on:
   workflow_dispatch:
@@ -8,10 +8,23 @@ on:
         description: Version
         required: true
 
+permissions:
+  contents: write
+
+env:
+  VERSION: ${{ inputs.version }}
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      - name: Validate version
+        run: |
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Version must have the format <number>.<number>.<number>, e.g. 1.2.3"
+            exit 1
+          fi
+
       - name: Checkout
         uses: actions/checkout@v7.0.1
 
@@ -22,17 +35,20 @@ jobs:
           java-version: 8
           cache: maven
           server-id: central
-          server-username: MAVEN_USERNAME
-          server-password: MAVEN_PASSWORD
-          gpg-private-key: ${{ secrets.GPG_PRIVATE_KEY }}
-          gpg-passphrase: GPG_PASSPHRASE
+          server-username-env-var: MAVEN_USERNAME
+          server-password-env-var: MAVEN_PASSWORD
 
       - name: Build
         env:
           MAVEN_USERNAME: ${{ secrets.OSSRH_USERNAME }}
           MAVEN_PASSWORD: ${{ secrets.OSSRH_TOKEN }}
-          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+          MAVEN_GPG_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: ./mvnw -B -ntp deploy -P release -Drevision="$VERSION"
+
+      - name: Tag
         run: |
           git config --global user.name github-actions
           git config --global user.email github-actions@github.com
-          ./mvnw -B -ntp deploy scm:tag -P release -Drevision=${{ github.event.inputs.version }}
+          git tag -a "$VERSION" -m "Release $VERSION"
+          git push origin "$VERSION"
