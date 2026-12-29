@@ -66,6 +66,9 @@ final class SecureXMLReaderJDOMFactory implements XMLReaderJDOMFactory {
     public XMLReader createXMLReader() throws JDOMException {
         try {
             final SAXParserFactory factory = SAXParserFactory.newInstance();
+            try { factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true); } catch (Exception xmlConfigError) { throw new IllegalStateException(xmlConfigError); }
+            try { factory.setFeature("http://xml.org/sax/features/external-general-entities", false); } catch (Exception xmlConfigError) {  }
+            try { factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false); } catch (Exception xmlConfigError) {  }
             factory.setNamespaceAware(true);
             factory.setValidating(validating);
             final XMLReader reader = factory.newSAXParser().getXMLReader();

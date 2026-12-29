@@ -32,7 +32,8 @@ jobs:
           MAVEN_USERNAME: ${{ secrets.OSSRH_USERNAME }}
           MAVEN_PASSWORD: ${{ secrets.OSSRH_TOKEN }}
           GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+          WORKFLOW_INPUTS_VERSION: ${{ github.event.inputs.version }}
         run: |
           git config --global user.name github-actions
           git config --global user.email github-actions@github.com
-          ./mvnw -B -ntp deploy scm:tag -P release -Drevision=${{ github.event.inputs.version }}
+          ./mvnw -B -ntp deploy scm:tag -P release -Drevision="$WORKFLOW_INPUTS_VERSION"
