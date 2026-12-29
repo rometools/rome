@@ -27,3 +27,12 @@ jobs:
 
       - name: Build
         run: ./mvnw -B -ntp verify
+
+  build-result:
+    name: Build Result
+    runs-on: ubuntu-latest
+    needs: build
+    if: ${{ always() }}
+    steps:
+      - name: Check matrix result
+        run: test "${{ needs.build.result }}" = "success"
