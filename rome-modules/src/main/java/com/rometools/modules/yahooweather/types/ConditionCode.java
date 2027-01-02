@@ -295,7 +295,7 @@ public class ConditionCode implements Serializable {
     public static final ConditionCode MOSTLY_CLOUDY_NIGHT = new ConditionCode(27, "mostly cloudy (night)");
     public static final ConditionCode MOSTLY_CLOUDY_DAY = new ConditionCode(28, "mostly cloudy (day)");
     public static final ConditionCode PARTLY_CLOUDY_NIGHT = new ConditionCode(29, "partly cloudy (night)");
-    public static final ConditionCode PARTLY_CLOUDY_DAY = new ConditionCode(30, "partly couldy (day)");
+    public static final ConditionCode PARTLY_CLOUDY_DAY = new ConditionCode(30, "partly cloudy (day)");
     public static final ConditionCode CLEAR_NIGHT = new ConditionCode(31, "clear (night)");
     public static final ConditionCode SUNNY = new ConditionCode(32, "sunny");
     public static final ConditionCode FAIR_NIGHT = new ConditionCode(33, "fair (night)");
